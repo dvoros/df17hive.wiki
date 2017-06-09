@@ -174,11 +174,17 @@ select * from c2;
 Now load data to this table from the TPCDS table:
 
 ```sql
-insert overwrite table c2 partition (c_birth_month=1) select c_customer_sk from tpcds.customer where c_birth_month=1;
-insert into table c2 partition (c_birth_month=2) select c_customer_sk from c1 where c_birth_month=2;
-insert into table c2 partition (c_birth_month=3) select c_customer_sk from c1 where c_birth_month=3;
+insert overwrite table c2 partition (c_birth_month=1)
+  select c_customer_sk from tpcds.customer where c_birth_month=1;
 
-insert overwrite table c2 partition (c_birth_month) select c_customer_sk,c_birth_month from tpcds.customer;
+insert into table c2 partition (c_birth_month=2)
+  select c_customer_sk from c1 where c_birth_month=2;
+
+insert into table c2 partition (c_birth_month=3)
+  select c_customer_sk from c1 where c_birth_month=3;
+
+insert overwrite table c2 partition (c_birth_month)
+  select c_customer_sk,c_birth_month from tpcds.customer;
 
 select count(*) from c2 where c_birth_month=8;
 ```
@@ -190,15 +196,13 @@ Let's take a look at what do we know about a table:
 ```sql
 show databases;
 
-use tpcds;
-
 show tables;
 
 describe customer;
 
-describe extended customer;
+describe extended tpcds.customer;
 
-describe formatted customer;
+describe formatted tpcds.customer;
 
 show create table b1;
 ```
@@ -242,7 +246,8 @@ select count(*) c, c_first_name from customer group by c_first_name order by c d
 
 create table cskew(c_customer_sk bigint, c_first_name string)
   skewed by (c_first_name)
-  on ('', 'James', 'John', 'Robert', 'Michael', 'William', 'David', 'Richard', 'Charles', 'Joseph')
+  on ('', 'James', 'John', 'Robert', 'Michael', 'William',
+      'David', 'Richard', 'Charles', 'Joseph')
   stored as orc;
 
 insert into table cskew select c_customer_sk, c_first_name from customer;
@@ -257,7 +262,8 @@ select count(*) from cskew where c_first_name='Donald';
 ```sql
 select get_json_object('{"a":123, "b": [1,"x", null]}', '$.b[1]');
 
-select xpath ('<a><b id="1"><c/></b><b id="2"><c/></b></a>','/descendant::c/ancestor::b/@id');
+select xpath ('<a><b id="1"><c/></b><b id="2"><c/></b></a>',
+  '/descendant::c/ancestor::b/@id');
 ```
 
 ## Lateral view
