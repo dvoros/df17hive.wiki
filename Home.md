@@ -242,7 +242,11 @@ This can be combined with partitioning as well.
 ## Skews
 
 ```sql
-select count(*) c, c_first_name from customer group by c_first_name order by c desc limit 20;
+select count(*) c, c_first_name
+  from customer
+  group by c_first_name
+  order by c desc
+  limit 20;
 
 create table cskew(c_customer_sk bigint, c_first_name string)
   skewed by (c_first_name)
