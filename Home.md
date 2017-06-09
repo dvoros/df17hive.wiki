@@ -143,6 +143,24 @@ Be careful though!
 insert into t3 values (1, 'vvv|bbb', 2.3), (2, 'bbb', 1000000000);
 ```
 
+# Metadata
+
+Let's take a look at what do we know about a table:
+
+```sql
+show databases;
+
+show tables;
+
+describe customer;
+
+describe extended tpcds.customer;
+
+describe formatted tpcds.customer;
+
+show create table b1;
+```
+
 # Partitioning
 
 With partitions you can split your tables into parts based on some columns.
@@ -187,24 +205,6 @@ insert overwrite table c2 partition (c_birth_month)
   select c_customer_sk,c_birth_month from tpcds.customer;
 
 select count(*) from c2 where c_birth_month=8;
-```
-
-# Metadata
-
-Let's take a look at what do we know about a table:
-
-```sql
-show databases;
-
-show tables;
-
-describe customer;
-
-describe extended tpcds.customer;
-
-describe formatted tpcds.customer;
-
-show create table b1;
 ```
 
 # Bucketing
