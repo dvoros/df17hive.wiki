@@ -20,7 +20,7 @@ From now on, we'll be using our own `myname` database.
 use myname;
 ```
 
-It should be empty.
+It should be empty. (unless your name is *default*) 
 ```sql
 show tables;
 ```
@@ -236,6 +236,226 @@ This can be combined with partitioning as well.
 # Exercise
 
 # Explain, optimization
+
+## Getting started with explains
+
+```sql
+use play;
+
+explain select * from authors;
+```
+
+lets add a filter... and view a few more
+```sql
+explain select * from books where id = 10;
+explain select title from books where id = 10;
+explain select author_id from books where id = 10;
+explain select id from books where id = 10;
+```
+
+As you can see the last two selects produced the same plan...which is odd...
+there are basically two types of explains available...we usually see the *newer*, shorter one.
+
+
+```sql
+set hive.explain.user=false;
+
+explain select author_id from books where id = 10;
+explain select id from books where id = 10;
+```
+
+## Explaining a group by
+
+Hive uses "shuffles" to do group by's and count()-s; shuffle should be considered as a heavy operation
+
+```sql
+explain select count(*), author_id from books group by author_id;
+```
+The new explain hides how this is being done...but the old give more detail about it.
+
+## Execution informations
+
+Explain is fast&cheap beacuse it doesn't do any calculation - executing the query can give better insights.
+
+### Explain analyze
+
+Decorates the plan with the actual row numbers.
+
+```sql
+explain select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
+
+explain analyze select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
+```
+
+### Tez UI
+
+There are all kind of counters being collected...take a look at the earlier ORC sort by-s background.
+
+### Visual Explain
+
+Ambari has a feature for this
+
+
+## Cost based optimizer
+
+CBO is still in development...so there might be corner cases when it bails out...
+
+```sql
+explain select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
+```
+
+For this case there's a very simple workaround:
+
+```sql
+explain select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having count(*) >=3 ;
+```
+
+
+## xxx?
+
+analyze table authors compute statistics;
+analyze table authors compute statistics for columns;
+analyze table books compute statistics;
+analyze table books compute statistics for columns;
+
+explain select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
+
+
+## sort by
+
+There are some custom language extensions which are usefull...like `SORT BY`
+
+```sql
+drop table if exists tmp3;
+drop table if exists tmp3x;
+explain create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
+create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
+
+explain create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer sort by c_first_name;
+create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer distribute by c_last_name sort by c_first_name;
+```
+
+Take a look at the tez ui.
+
+## Logical optimization
+
+
+The CBO does consider propagating conditions by logic.
+```sql
+set hive.cbo.enable=false;
+
+explain analyze
+select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
+join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
+where (ca.ca_country='United States' and c_current_addr_sk = 26487)
+ or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+
+explain analyze
+select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
+join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
+where (ca.ca_country='United States' and ca_address_sk = 26487)
+ or (ca.ca_country='United States' and ca_address_sk = 2001);
+
+explain analyze
+select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
+join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
+where (ca.ca_country='United States' and ca_address_sk = 26487 and c_current_addr_sk = 26487)
+ or (ca.ca_country='United States' and ca_address_sk = 2001 and c_current_addr_sk = 2001);
+
+set hive.cbo.enable=true;
+```
+
+
+## PPD
+
+There are a number of places where conditions can be pushed down...when the storage format supports the push down; even the read could start eliminating unneeded records.
+
+```sql
+XXX
+```
+
+
+## Partition pruning
+
+When the partition is not touched
+
+```sql
+XXX
+```
+
+## Q
+ 
+```sql
+ explain
+select
+    dt.d_year,
+    item.i_brand_id brand_id,
+    item.i_brand brand,
+    sum(ss_ext_sales_price) sum_agg
+from
+    date_dim dt,
+    store_sales,
+    item
+where
+    dt.d_date_sk = store_sales.ss_sold_date_sk
+        and store_sales.ss_item_sk = item.i_item_sk
+        and item.i_manufact_id = 436
+        and dt.d_moy = 12
+group by dt.d_year , item.i_brand , item.i_brand_id
+order by dt.d_year , sum_agg desc , brand_id
+limit 10;
+```
+ 
+## Statistics 
+
+ 
+ 
+```sql
+select count(*) from customer;
+
+set hive.stats.autogather=false;
+
+drop table ccc;
+
+create table ccc as select * from customer; 
+
+select count(*) from ccc;
+
+analyze table ccc compute statistics;
+
+select count(*) from ccc;
+
+set hive.stats.autogather=true;
+
+analyze table ccc compute statistics for columns;
+```
+
+
+## ss
+
+kinda works...but not sure 
+
+```sql
+
+select count(distinct c_birth_month) from customer;
+
+set hive.cbo.enable=false;
+
+explain
+select count(distinct  c_birth_month) from customer;
+
+set hive.cbo.enable=true;
+
+explain
+select count(distinct  c_birth_month) from customer;
+
+
+select count(*) from (select distinct c_birth_month from customer) t;
+
+
+explain
+select count(*) from (select distinct c_birth_month from customer) t;
+```
 
 # Misc
 
