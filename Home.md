@@ -225,6 +225,14 @@ select * from tb10;
 This can be combined with partitioning as well.
 
 ```sql
+create table parbuck (b int, c string)
+partitioned by (a int)
+clustered by (b) into 5 buckets;
+
+insert into parbuck partition (a = 1) values (11, "eleven"), (12, 'twelve');
+insert into parbuck partition (a = 2) values (23, "twenty-three"), (24, 'twenty-four');
+
+select * from parbuck;
 ```
 
 # ORC
@@ -558,4 +566,3 @@ select * from (
   ) ranked
   where ranked.rank =1
 ```
-
