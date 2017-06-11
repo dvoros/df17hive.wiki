@@ -377,7 +377,37 @@ explain select a.name, count(*) c from books b, authors a where b.author_id = a.
 ```
 
 
-## xxx?
+## A few words about statistics
+
+
+How can it be checked...updated?
+
+```sql
+select count(*) from customer;
+
+set hive.stats.autogather=false;
+
+drop table ccc;
+
+create table ccc as select * from customer; 
+
+select count(*) from ccc;
+
+analyze table ccc compute statistics;
+
+select count(*) from ccc;
+
+set hive.stats.autogather=true;
+
+analyze table ccc compute statistics for columns;
+```
+
+It holds informations about:
+
+* number of rows
+* data size
+* min/max
+
 
 ```sql
 analyze table authors compute statistics;
@@ -385,24 +415,11 @@ analyze table authors compute statistics for columns;
 analyze table books compute statistics;
 analyze table books compute statistics for columns;
 
+describe extended authors;
+describe formatted authors;
+
 explain select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
 ```
-
-## sort by
-
-There are some custom language extensions which are usefull...like `SORT BY`
-
-```sql
-drop table if exists tmp3;
-drop table if exists tmp3x;
-explain create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
-create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
-
-explain create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer sort by c_first_name;
-create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer distribute by c_last_name sort by c_first_name;
-```
-
-Take a look at the tez ui.
 
 ## Logical optimization
 
@@ -432,70 +449,26 @@ where (ca.ca_country='United States' and ca_address_sk = 26487 and c_current_add
 set hive.cbo.enable=true;
 ```
 
+## Sort by
 
-## PPD
-
-There are a number of places where conditions can be pushed down...when the storage format supports the push down; even the read could start eliminating unneeded records.
+There are some custom language extensions which are usefull...like `SORT BY`; I think this is already covered.
 
 ```sql
-XXX
+drop table if exists tmp3;
+drop table if exists tmp3x;
+explain create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
+create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
+
+explain create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer sort by c_first_name;
+create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer distribute by c_last_name sort by c_first_name;
 ```
+
+Take a look at the tez ui.
 
 
 ## Partition pruning
 
 When the partition is not touched
-
-```sql
-XXX
-```
-
-## Q
- 
-```sql
- explain
-select
-    dt.d_year,
-    item.i_brand_id brand_id,
-    item.i_brand brand,
-    sum(ss_ext_sales_price) sum_agg
-from
-    date_dim dt,
-    store_sales,
-    item
-where
-    dt.d_date_sk = store_sales.ss_sold_date_sk
-        and store_sales.ss_item_sk = item.i_item_sk
-        and item.i_manufact_id = 436
-        and dt.d_moy = 12
-group by dt.d_year , item.i_brand , item.i_brand_id
-order by dt.d_year , sum_agg desc , brand_id
-limit 10;
-```
- 
-## Statistics 
-
- 
- 
-```sql
-select count(*) from customer;
-
-set hive.stats.autogather=false;
-
-drop table ccc;
-
-create table ccc as select * from customer; 
-
-select count(*) from ccc;
-
-analyze table ccc compute statistics;
-
-select count(*) from ccc;
-
-set hive.stats.autogather=true;
-
-analyze table ccc compute statistics for columns;
-```
 
 
 ## ss
@@ -625,6 +598,30 @@ select * from (
   ) ranked
   where ranked.rank =1
 ```
+
+## Q
+ 
+```sql
+ explain
+select
+    dt.d_year,
+    item.i_brand_id brand_id,
+    item.i_brand brand,
+    sum(ss_ext_sales_price) sum_agg
+from
+    date_dim dt,
+    store_sales,
+    item
+where
+    dt.d_date_sk = store_sales.ss_sold_date_sk
+        and store_sales.ss_item_sk = item.i_item_sk
+        and item.i_manufact_id = 436
+        and dt.d_moy = 12
+group by dt.d_year , item.i_brand , item.i_brand_id
+order by dt.d_year , sum_agg desc , brand_id
+limit 10;
+```
+
 
 # Exercise
 
