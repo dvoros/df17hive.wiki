@@ -237,11 +237,69 @@ select * from parbuck;
 
 # ORC
 
+Up until now, we've only seen delimited file formats, but Hive supports
+other formats as well. Hive proably works best with ORC files (Optimized
+Row-Columnar File)
+
+```
+create table t1 (a int, b string) stored as orc;
+insert into t1 values (1, "a");
+
+select * from t1;
+
+insert into t1 values (2, "b");
+```
+
+Now let's try something new, updating a row.
+
+```
+update t1 set b = "B" where a = 2;
+``` 
+
 # ACID
+
+To be able to update/delete, you'll have to enable ACID and use ACID tables.
+
+```
+CREATE TABLE t1_acid (a int, b string)
+CLUSTERED BY (a) INTO 2 BUCKETS STORED AS ORC
+TBLPROPERTIES ("transactional"="true");
+
+insert into t1_acid values (1, "a"), (2, "b");
+select * from t1_acid;
+
+update t1_acid set b = "B" where a = 2;
+select * from t1_acid;
+
+delete from t1_acid where a = 2;
+select * from t1_acid;
+```
+
+Let's take a look at HDFS again!
 
 # Police
 
-# Exercise
+Let's try to work with something closer to reality. `police.police_orc` stores
+data from the SF Police Department. From https://data.sfgov.org/Public-Safety/Police-Department-Incidents/tmnf-yvry
+
+```
+describe formatted police.police_orc;
+select count(*) from police.police_orc;
+select * from police.police_orc limit 10;
+
+select * from police.police_orc where incidntnum = 991008997;
+
+create table police_ordered stored as orc as select * from police.police_orc order by incidntnum;
+select * from police_ordered where incidntnum = 991008997;
+
+create table police_sorted stored as orc as select * from police.police_orc sort by incidntnum;
+select * from police_sorted where incidntnum = 991008997;
+```
+
+Try to find out:
+ - What was the most common resolution?
+ - Where were the most robberies (category = ROBBERY)?
+ - Do criminals take a break on the weekends?
 
 # Explain, optimization
 
@@ -321,13 +379,14 @@ explain select a.name, count(*) c from books b, authors a where b.author_id = a.
 
 ## xxx?
 
+```sql
 analyze table authors compute statistics;
 analyze table authors compute statistics for columns;
 analyze table books compute statistics;
 analyze table books compute statistics for columns;
 
 explain select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
-
+```
 
 ## sort by
 
@@ -566,3 +625,15 @@ select * from (
   ) ranked
   where ranked.rank =1
 ```
+
+# Exercise
+
+Database `discogs` stores data about music records obtained from https://www.discogs.com/.
+You'll find three tables there:
+ - discogs_release_orc
+ - discogs_artist_orc
+ - discogs_label_orc
+
+Try to get familiar with these, check if you find your favorite bands in there.
+Try to come up with potential use-cases and interesting questions to be answered
+with this data set. Extra credit if you can combine this with the SF police data!
