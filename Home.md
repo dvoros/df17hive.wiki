@@ -542,7 +542,25 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
 ```
 
 
+## Tune a select to be a mapjoin
+
+```sql
+set hive.auto.convert.join.noconditionaltask.size=336273448;
+
+explain
+select c_customer_sk,ca_address_sk,c_current_addr_sk from tpcds.customer c
+join tpcds.customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
+where (ca.ca_country='United States' and c_current_addr_sk = 26487)
+ or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+
+```
+
 # Misc
+
+## Hive configuration
+
+there are many options which could be used to tune the plans and hive itself.
+https://cwiki.apache.org/confluence/display/Hive/Configuration+Properties
 
 ## Skews
 
