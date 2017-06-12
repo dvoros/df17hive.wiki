@@ -472,24 +472,26 @@ When the partition is not touched
 
 ```sql
 
-select count(distinct c_birth_month) from customer;
-
 set hive.cbo.enable=false;
 
 explain
-select count(distinct  c_birth_month) from customer;
+select 'cbo-off',count(distinct c_birth_month) from customer;
+
+select 'cbo-off',count(distinct c_birth_month) from customer;
+
+explain
+select 'advised',count(*) from (select distinct c_birth_month from customer) t;
+
+select 'advised',count(*) from (select distinct c_birth_month from customer) t;
+
 
 set hive.cbo.enable=true;
 
 explain
-select count(distinct  c_birth_month) from customer;
+select 'cbo-on',count(distinct c_birth_month) from customer;
 
+select 'cbo-on',count(distinct c_birth_month) from customer;
 
-select count(*) from (select distinct c_birth_month from customer) t;
-
-
-explain
-select count(*) from (select distinct c_birth_month from customer) t;
 ```
 
 # Misc
