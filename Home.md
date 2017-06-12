@@ -279,20 +279,20 @@ Let's take a look at HDFS again!
 
 # Police
 
-Let's try to work with something closer to reality. `police.police_orc` stores
+Let's try to work with something closer to reality. `police.orc_police` stores
 data from the SF Police Department. From https://data.sfgov.org/Public-Safety/Police-Department-Incidents/tmnf-yvry
 
 ```
-describe formatted police.police_orc;
-select count(*) from police.police_orc;
-select * from police.police_orc limit 10;
+describe formatted police.orc_police;
+select count(*) from police.orc_police;
+select * from police.orc_police limit 10;
 
-select * from police.police_orc where incidntnum = 991008997;
+select * from police.orc_police where incidntnum = 991008997;
 
-create table police_ordered stored as orc as select * from police.police_orc order by incidntnum;
+create table police_ordered stored as orc as select * from police.orc_police order by incidntnum;
 select * from police_ordered where incidntnum = 991008997;
 
-create table police_sorted stored as orc as select * from police.police_orc sort by incidntnum;
+create table police_sorted stored as orc as select * from police.orc_police sort by incidntnum;
 select * from police_sorted where incidntnum = 991008997;
 ```
 
