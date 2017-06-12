@@ -348,9 +348,13 @@ Explain is fast&cheap beacuse it doesn't do any calculation - executing the quer
 Decorates the plan with the actual row numbers.
 
 ```sql
-explain select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
+explain
+ select a.name, count(*) c from books b, authors a
+ where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
 
-explain analyze select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
+explain analyze
+ select a.name, count(*) c from books b, authors a
+ where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
 ```
 
 ### Tez UI
@@ -367,13 +371,17 @@ Ambari has a feature for this
 CBO is still in development...so there might be corner cases when it bails out...
 
 ```sql
-explain select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
+explain
+ select a.name, count(*) c from books b, authors a
+ where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
 ```
 
 For this case there's a very simple workaround:
 
 ```sql
-explain select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having count(*) >=3 ;
+explain
+ select a.name, count(*) c from books b, authors a
+ where b.author_id = a.id group by b.author_id, a.name having count(*) >=3 ;
 ```
 
 
@@ -389,7 +397,7 @@ set hive.stats.autogather=false;
 
 drop table ccc;
 
-create table ccc as select * from customer; 
+create table ccc as select * from tpcds.customer; 
 
 select count(*) from ccc;
 
@@ -408,18 +416,6 @@ It holds informations about:
 * data size
 * min/max
 
-
-```sql
-analyze table authors compute statistics;
-analyze table authors compute statistics for columns;
-analyze table books compute statistics;
-analyze table books compute statistics for columns;
-
-describe extended authors;
-describe formatted authors;
-
-explain select a.name, count(*) c from books b, authors a where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
-```
 
 ## Logical optimization
 
@@ -451,7 +447,7 @@ set hive.cbo.enable=true;
 
 ## Sort by
 
-There are some custom language extensions which are usefull...like `SORT BY`; I think this is already covered.
+There are some custom language extensions which are usefull...like `SORT BY`.
 
 ```sql
 drop table if exists tmp3;
