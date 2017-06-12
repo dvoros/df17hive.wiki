@@ -469,7 +469,6 @@ When the partition is not touched
 
 ## count(distinct)
 
-kinda works...but not sure 
 
 ```sql
 
