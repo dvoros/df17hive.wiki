@@ -467,7 +467,7 @@ Take a look at the tez ui.
 When the partition is not touched
 
 
-## ss
+## count(distinct)
 
 kinda works...but not sure 
 
