@@ -23,6 +23,7 @@ Consider the following tips:
 * use mapjoin when it is possible
 * consider analytical function
 * right UDFs
+* denormalization
 * lateral views
 
 # Misc
