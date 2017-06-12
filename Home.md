@@ -494,6 +494,54 @@ select 'cbo-on',count(distinct c_birth_month) from customer;
 
 ```
 
+# Join
+
+## Merge join - full shuffle
+
+```sql
+set hive.explain.user=false;
+set hive.auto.convert.join=false;
+set hive.tez.dynamic.semijoin.reduction=false;
+
+
+explain
+select c_customer_sk,ca_address_sk,c_current_addr_sk from tpcds.customer c
+join tpcds.customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
+where (ca.ca_country='United States' and c_current_addr_sk = 26487)
+ or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+```
+
+## semijoin reduction
+
+```sql
+set hive.explain.user=false;
+set hive.auto.convert.join=false;
+set hive.tez.dynamic.semijoin.reduction=true;
+
+
+explain
+select c_customer_sk,ca_address_sk,c_current_addr_sk from tpcds.customer c
+join tpcds.customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
+where (ca.ca_country='United States' and c_current_addr_sk = 26487)
+ or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+```
+
+## mapjoin
+
+```sql
+set hive.explain.user=false;
+set hive.auto.convert.join=true;
+set hive.tez.dynamic.semijoin.reduction=true;
+
+
+explain
+select c_customer_sk,ca_address_sk,c_current_addr_sk from tpcds.customer c
+join tpcds.customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
+where (ca.ca_country='United States' and c_current_addr_sk = 26487)
+ or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+```
+
+
 # Misc
 
 ## Skews
