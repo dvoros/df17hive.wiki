@@ -694,6 +694,50 @@ You'll find three tables there:
  - discogs_artist_orc
  - discogs_label_orc
 
+Schema:
+
+```
+DROP TABLE IF EXISTS discogs_release_orc;
+CREATE TABLE discogs_release_orc(artist_names ARRAY<STRING>, label_names ARRAY<STRING>,
+  title STRING, genres ARRAY<STRING>, styles ARRAY<STRING>, country STRING, released STRING)
+STORED AS ORC;
+
+DROP TABLE IF EXISTS discogs_artist_orc;
+CREATE TABLE discogs_artist_orc(name STRING, realname STRING, namevariations ARRAY<STRING>,
+  aliases ARRAY<STRING>, profile STRING, members ARRAY<STRING>, groups ARRAY<STRING>,
+  images ARRAY<STRING>, urls ARRAY<STRING>)
+STORED AS ORC;
+
+DROP TABLE IF EXISTS discogs_label_orc;
+CREATE TABLE discogs_label_orc(name STRING, parentlabel STRING,
+  sublabels ARRAY<STRING>, contactinfo STRING,
+  profile STRING, images ARRAY<STRING>, urls ARRAY<STRING>)
+STORED AS ORC;
+```
+
 Try to get familiar with these, check if you find your favorite bands in there.
 Try to come up with potential use-cases and interesting questions to be answered
 with this data set. Extra credit if you can combine this with the SF police data!
+
+A few simple examples:
+
+```
+select * from discogs_release_orc limit 10;
+
+select count(*) from discogs_release_orc where artist_names[0] = "Willie Rosario";
+
+select title, count(distinct artist_names) cnt from discogs_release_orc
+group by title order by cnt desc limit 10;
+
+select wordintitle, count(distinct artist_names) cnt from discogs.discogs_release_orc
+lateral view explode(split(title, ' ')) tmp as wordintitle  group by wordintitle
+order by cnt desc limit 10;
+
+select artist_names, count(*) cnt from discogs_release_orc 
+group by artist_names order by cnt desc limit 25;
+
+select artist, count(*) cnt from discogs_release_orc lateral view explode(artist_names) tmptable as artist
+group by artist order by cnt desc limit 25;
+
+select country, count(*) cnt from discogs_release_orc group by country order by cnt desc limit 25;
+```
