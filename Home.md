@@ -1,5 +1,7 @@
 # Budapest Data Forum 2017 - Hive Workshop
 
+> A refined/extended version of this workshop is available at https://github.com/dvoros/best17hive
+
 This repository contains all the training material that was part of
 the Hive workshop on Budapest Data Forum 2017.
 
